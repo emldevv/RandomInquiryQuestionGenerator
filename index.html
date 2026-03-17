@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driving Question Generator</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .tuberic-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .column {
+            background-color: var(--card-bg);
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            width: 200px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .column-header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .column-content {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--secondary);
+            transition: all 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .result-container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 1rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .final-question {
+            font-size: 1.8rem;
+            line-height: 1.4;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Add a quick animation class for when the spin happens */
+        .spin-anim {
+            animation: pop 0.3s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 850px) {
+            .tuberic-container {
+                flex-direction: column;
+            }
+            .column {
+                width: 100%;
+                max-width: 300px;
+                min-height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Driving Question Generator</h1>
+    <p class="subtitle">Click the button below to spin the Tuberic columns and generate a random inquiry question. Use the wildcards [like this] to fill in your specific topic!</p>
+
+    <div class="tuberic-container">
+        <div class="column">
+            <div class="column-header">[Wild Card]</div>
+            <div class="column-content" id="col1">...</div>
+        </div>
+        <div class="column">
+            <div class="column-header">[Wild Card]</div>
+            <div class="column-content" id="col2">...</div>
+        </div>
+        <div class="column">
+            <div class="column-header">[Wild Card]</div>
+            <div class="column-content" id="col3">...</div>
+        </div>
+        <div class="column">
+            <div class="column-header">[Wild Card]</div>
+            <div class="column-content" id="col4">...</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="spinTuberic()">Spin the Tuberic</button>
+    </div>
+
+    <div class="result-container">
+        <div class="result-title">Your Driving Question:</div>
+        <div class="final-question" id="finalQuestion">Waiting for you to spin...</div>
+    </div>
+
+    <script>
+        // Data derived from the Tuberic 2.0 table
+        const columnsData = {
+            col1: [
+                "How Can...", "How do...", "Should...", "Could...", "What..."
+            ],
+            col2: [
+                "I", "we", "we as [Roles/Occupation]", "[Town/City/Country]", "[State/Nation]", "[Community/Organisation]"
+            ],
+            col3: [
+                "build...", "create...", "make...", "design...", "plan...", "solve...", "write...", "propose...", "decide..."
+            ],
+            col4: [
+                "a real-world problem?", "for a public audience?", "for a school?", "for a classroom?", "for an online audience?"
+            ]
+        };
+
+        function getRandomElement(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Helper function to clean up the ellipses for the final sentence
+        function cleanText(text) {
+            return text.replace(/\.\.\./g, '').trim();
+        }
+
+        function spinTuberic() {
+            // Get random items
+            const p1 = getRandomElement(columnsData.col1);
+            const p2 = getRandomElement(columnsData.col2);
+            const p3 = getRandomElement(columnsData.col3);
+            const p4 = getRandomElement(columnsData.col4);
+
+            // Update UI columns
+            const col1El = document.getElementById('col1');
+            const col2El = document.getElementById('col2');
+            const col3El = document.getElementById('col3');
+            const col4El = document.getElementById('col4');
+
+            col1El.innerText = p1;
+            col2El.innerText = p2;
+            col3El.innerText = p3;
+            col4El.innerText = p4;
+
+            // Add animation classes
+            const contents = [col1El, col2El, col3El, col4El];
+            contents.forEach(el => {
+                el.classList.remove('spin-anim');
+                void el.offsetWidth; // trigger reflow to restart animation
+                el.classList.add('spin-anim');
+            });
+
+            // Construct the final question
+            // We use cleanText to remove the ellipses (...) so the sentence flows better
+            let finalString = `${cleanText(p1)} ${cleanText(p2)} ${cleanText(p3)} ${p4}`;
+            
+            // Fix minor grammar artifacts (e.g., capitalize first letter if not already)
+            finalString = finalString.charAt(0).toUpperCase() + finalString.slice(1);
+
+            document.getElementById('finalQuestion').innerText = finalString;
+        }
+
+        // Generate an initial question on load
+        window.onload = spinTuberic;
+    </script>
+</body>
+</html>
